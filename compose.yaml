@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: minima
+      POSTGRES_DB: minima
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U minima"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+  api:
+    build: {context: ., target: api}
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgresql+asyncpg://minima:${POSTGRES_PASSWORD}@db/minima
+      CREDENTIAL_KEY: ${CREDENTIAL_KEY:?Set CREDENTIAL_KEY}
+      APP_URL: ${PUBLIC_URL:-http://localhost:8080}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_FALLBACK_URL: ${AI_FALLBACK_URL:-}
+      AI_AUTO_ANALYSIS: ${AI_AUTO_ANALYSIS:-false}
+  web:
+    build: {context: ., target: web}
+    depends_on: [api]
+    ports: ["127.0.0.1:8080:80"]
+volumes:
+  pgdata: {}

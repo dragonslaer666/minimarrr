@@ -1,0 +1,66 @@
+export function sampleOrders() {
+  return [
+    [
+      "Мария Белова",
+      "Ваза «Туман», молочное стекло",
+      4800,
+      "telegram",
+      "new",
+      "Уточнить дату доставки",
+    ],
+    ["Лев Орлов", "Торшер Alto, графит", 18900, "web", "processing"],
+    [
+      "Елена Ким",
+      "Два стула Line, натуральный дуб",
+      32600,
+      "whatsapp",
+      "ready_to_ship",
+    ],
+    ["Алексей Рудин", "Зеркало Arc, 70 см", 12400, "instagram", "shipped"],
+    [
+      "Ольга Соколова",
+      "Льняная скатерть, шалфей",
+      5800,
+      "telegram",
+      "delivered",
+    ],
+    ["Денис Волков", "Комплект чашек, 4 шт.", 3200, "instagram", "new"],
+    [
+      "Софья Левина",
+      "Кресло Loft, букле",
+      44900,
+      "telegram",
+      "processing",
+      "Согласовать оттенок ткани",
+    ],
+    ["Артём Громов", "Плед из шерсти, песочный", 7600, "web", "ready_to_ship"],
+    ["Алина Новикова", "Полка из ясеня, 90 см", 9500, "whatsapp", "shipped"],
+    ["Ирина Котова", "Керамический кувшин", 3900, "web", "delivered"],
+    ["Роман Зуев", "Лампа Mono, терракота", 6900, "whatsapp", "new"],
+    ["Вера Лукина", "Подушки из льна, 2 шт.", 4400, "instagram", "processing"],
+  ].map(
+    (
+      [
+        client_name,
+        items_description,
+        total_amount,
+        channel,
+        status,
+        escalation_reason,
+      ],
+      i,
+    ) => ({
+      id: 1048 - i,
+      client_name,
+      items_description,
+      total_amount,
+      channel,
+      status,
+      escalation_reason,
+      created_at: new Date(Date.now() - i * 18700000).toISOString(),
+      needs_manager_attention: !!escalation_reason,
+      is_ai_active: !escalation_reason && channel !== "web",
+      tracking_number: status === "shipped" ? "RU 4820 13" + i : "",
+    }),
+  );
+}
