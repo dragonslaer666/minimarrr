@@ -138,6 +138,8 @@ async def get_or_create_user(
         provider=provider,
         provider_id=provider_id,
     )
+    if settings.REGISTRATION_CODE:
+        raise HTTPException(403,"Требуется приглашение")
     await register_user(db,user)
     return user
 
@@ -182,7 +184,13 @@ async def register(data: RegisterIn, response: Response, db: AsyncSession = Depe
         provider="email",
         password_hash=hash_password(data.password),
     )
-    await register_user(db,user,data.company,data.invite)
+    invite=data.invite
+    if settings.REGISTRATION_CODE:
+        if not invite:
+            raise HTTPException(403,"Введите код владельца или приглашение")
+        if secrets.compare_digest(invite.encode(),settings.REGISTRATION_CODE.encode()):
+            invite=None
+    await register_user(db,user,data.company,invite)
 
     await _start(db,response,user)
     return {"user": _user_dict(user)}

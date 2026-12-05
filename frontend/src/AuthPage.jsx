@@ -153,13 +153,13 @@ export default function AuthPage({ startDemo, onAuth, initialError }) {
                   <input
                     className="field"
                     placeholder="Название новой компании"
-                    disabled={!!invite.trim()}
+                    maxLength={160}
                     value={company}
                     onChange={(e) => setCompany(e.target.value)}
                   />
                   <input
                     className="field"
-                    placeholder="Или код приглашения в команду"
+                    placeholder="Код владельца или приглашение"
                     value={invite}
                     onChange={(e) => setInvite(e.target.value)}
                   />

@@ -86,11 +86,27 @@ async def process_one():
     return True
 
 
+from sqlalchemy import event
+from sqlalchemy.orm import Session
+wake=asyncio.Event()
+
+@event.listens_for(Session,"after_commit")
+def signal_commit(session):
+    if session.info.get("org"):
+        wake.set()
+
 async def worker():
     while True:
         try:
+            wake.clear()
             if not await process_one():
-                await asyncio.sleep(1)
+                async with async_session_maker() as db:
+                    due=await db.scalar(select(Outbox.available).where(Outbox.state=="pending").order_by(Outbox.available).limit(1))
+                delay=max(1,(due-datetime.utcnow()).total_seconds()) if due else 3600
+                try:
+                    await asyncio.wait_for(wake.wait(),timeout=delay)
+                except asyncio.TimeoutError:
+                    pass
         except Exception as exc:
             log.error("Queue unavailable: %s", type(exc).__name__)
             await asyncio.sleep(5)

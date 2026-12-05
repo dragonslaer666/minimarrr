@@ -47,7 +47,7 @@ async def shutdown():
             await task
     await engine.dispose()
 
-@app.get("/")
+@app.get("/healthz")
 async def root():
     return {"message": "CRM Backend is running successfully!"}
 from collections import defaultdict, deque
@@ -72,3 +72,10 @@ async def rate_limit(request,call_next):
         return JSONResponse({"detail":"Слишком много запросов"},429,headers={"Retry-After":"60"})
     window.append(now)
     return await call_next(request)
+
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+if Path("public/index.html").is_file():
+    app.mount("/",StaticFiles(directory="public",html=True),name="web")
+else:
+    app.add_api_route("/",root,methods=["GET"])

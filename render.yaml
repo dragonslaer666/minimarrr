@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: minimarrr
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile.render
+    autoDeployTrigger: off
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: REGISTRATION_CODE
+        generateValue: true
+      - key: HOSTING_SECRET
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: AI_AUTO_ANALYSIS
+        value: "false"
