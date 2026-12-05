@@ -37,13 +37,12 @@ class Settings(BaseSettings):
         extra = "ignore"
 
 
-    REGISTRATION_CODE: str = ""
     HOSTING_SECRET: str = ""
     RENDER_EXTERNAL_URL: str = ""
 
 settings = Settings()
 if settings.RENDER_EXTERNAL_URL:
-    if not settings.REGISTRATION_CODE or not settings.HOSTING_SECRET:
+    if not settings.HOSTING_SECRET:
         raise RuntimeError("Missing hosting secrets")
     settings.APP_URL=settings.RENDER_EXTERNAL_URL.rstrip("/")
 if settings.HOSTING_SECRET:

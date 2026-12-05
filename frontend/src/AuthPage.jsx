@@ -153,16 +153,21 @@ export default function AuthPage({ startDemo, onAuth, initialError }) {
                   <input
                     className="field"
                     placeholder="Название новой компании"
+                    disabled={!!invite.trim()}
                     maxLength={160}
                     value={company}
                     onChange={(e) => setCompany(e.target.value)}
                   />
                   <input
                     className="field"
-                    placeholder="Код владельца или приглашение"
+                    aria-label="Код приглашения (если есть)"
+                    placeholder="Код приглашения (если есть)"
                     value={invite}
                     onChange={(e) => setInvite(e.target.value)}
                   />
+                  <p className="text-xs text-ink-soft">
+                    Чтобы создать свою компанию, оставьте поле приглашения пустым.
+                  </p>
                 </>
               )}
               {mode === "register" && (

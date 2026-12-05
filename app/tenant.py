@@ -64,7 +64,7 @@ async def register_user(db,user,name=None,invite=None):
         if not changed.rowcount:
             raise HTTPException(400,"Приглашение истекло")
     else:
-        org=Organization(name=(name or user.name or "Моя компания").strip()[:160])
+        org=Organization(name=((name or "").strip() or user.name or "Моя компания")[:160])
         db.add(org)
         await db.flush()
     user.organization_id=org.id
